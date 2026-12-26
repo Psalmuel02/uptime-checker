@@ -1,0 +1,6 @@
+https://www.google.com
+https://www.github.com
+https://www.python.org
+https://www.wikipedia.org
+https://httpbin.org/status/404
+https://this-domain-does-not-exist.invalid
