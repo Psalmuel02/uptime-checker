@@ -22,13 +22,15 @@ uptime-checker/
 ├── README.md
 ├── .gitignore
 └── screenshots/
+    └── uptime-checker-results.png
 ```
 
 ## Prerequisites
 
-- Python 3.14.11
+- Python 3.14.11 (version used during development)
 - Git
 - Visual Studio Code (or another code editor)
+- Active internet connection
 
 ## Installation
 
@@ -89,6 +91,8 @@ The application uses the following classification rules:
 | Request timeout | DOWN |
 
 Each request has a five-second timeout.
+
+NOTE: The application uses HTTP response status codes to determine availability. It does not perform a comprehensive assessment of the monitored application's internal health.
 
 ## Screenshots
 
