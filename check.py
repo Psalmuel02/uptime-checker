@@ -2,6 +2,8 @@ from pathlib import Path
 import requests
 import time
 import sys
+import json
+import argparse
 
 # Locate the configuration file
 BASE_DIR = Path(__file__).resolve().parent
@@ -47,19 +49,13 @@ def check_site(url):
         }
 
 
-def main():
-    sites = load_sites()
-    results = []
-
+def display_table(results):
     print("\nUPTIME CHECKER")
     print("-" * 85)
     print(f"{'WEBSITE':<45} {'STATUS':<10} {'CODE':<10} {'TIME (ms)':<12}")
     print("-" * 85)
 
-    for site in sites:
-        result = check_site(site)
-        results.append(result)
-
+    for result in results:
         print(
             f"{result['url']:<45} "
             f"{result['status']:<10} "
@@ -69,13 +65,48 @@ def main():
 
     print("-" * 85)
 
-    any_down = any(result["status"] == "DOWN" for result in results)
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Check website availability and response times."
+    )
+
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Display monitoring results in JSON format."
+    )
+
+    args = parser.parse_args()
+
+    sites = load_sites()
+    results = []
+
+    for site in sites:
+        result = check_site(site)
+        results.append(result)
+
+    if args.json:
+        print(json.dumps(results, indent=4))
+    else:
+        display_table(results)
+
+        any_down = any(
+            result["status"] == "DOWN" for result in results
+        )
+
+        if any_down:
+            print("Result: One or more websites are DOWN.")
+        else:
+            print("Result: All websites are UP.")
+
+    any_down = any(
+        result["status"] == "DOWN" for result in results
+    )
 
     if any_down:
-        print("Result: One or more websites are DOWN.")
         sys.exit(1)
 
-    print("Result: All websites are UP.")
     sys.exit(0)
 
 
