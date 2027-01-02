@@ -10,6 +10,8 @@ A Python-based website monitoring tool that checks the availability of multiple 
 - Classifies websites as UP or DOWN.
 - Handles connection errors, DNS failures and request timeouts.
 - Continues monitoring even when individual websites are unreachable.
+- Supports formatted table and JSON output.
+- Uses `argparse` to handle command-line arguments.
 - Returns appropriate exit codes for automation and CI/CD integration.
 
 ## Project Structure
@@ -29,7 +31,7 @@ uptime-checker/
 
 - Python 3.14.11 (version used during development)
 - Git
-- Visual Studio Code (or another code editor)
+- Visual Studio Code or another code editor
 - Active internet connection
 
 ## Installation
@@ -73,11 +75,49 @@ https://www.python.org
 
 ## Usage
 
-Run the uptime checker:
+### Standard Output
+
+Run the uptime checker to display monitoring results in a formatted table:
 
 ```bash
 python check.py
 ```
+
+### JSON Output
+
+Use the `--json` argument to display monitoring results in JSON format:
+
+```bash
+python check.py --json
+```
+
+Example output:
+
+```json
+[
+    {
+        "url": "https://www.google.com",
+        "status": "UP",
+        "status_code": 200,
+        "response_time": 645.72
+    },
+    {
+        "url": "https://httpbin.org/status/404",
+        "status": "DOWN",
+        "status_code": 404,
+        "response_time": 918.89
+    }
+]
+```
+
+### Command-Line Help
+
+Display available command-line arguments:
+
+```bash
+python check.py --help
+```
+
 ## Monitoring Logic
 
 The application uses the following classification rules:
@@ -90,15 +130,17 @@ The application uses the following classification rules:
 | DNS resolution failure | DOWN |
 | Request timeout | DOWN |
 
-Each request has a five-second timeout.
+Each request uses a five-second timeout.
 
-NOTE: The application uses HTTP response status codes to determine availability. It does not perform a comprehensive assessment of the monitored application's internal health.
+**Note:** The application uses HTTP response status codes to determine availability. It does not perform a comprehensive assessment of the monitored application's internal health.
 
 ## Screenshots
 
-Screenshots demonstrating the application's output are available in the `screenshots/` directory.
+Screenshots demonstrating the application's execution and monitoring results are available in the `screenshots/` directory.
 
 ## Exit Codes
+
+The application returns the following exit codes:
 
 | Exit Code | Meaning |
 |---|---|
@@ -111,17 +153,22 @@ Check the exit code in Git Bash:
 echo $?
 ```
 
+These exit codes allow the application to communicate monitoring results to shell scripts and CI/CD pipelines.
+
 ## Technologies
 
 - Python
 - Requests
+- argparse
+- JSON
 - Git and GitHub
 
 ## Future Improvements
 
-- JSON output for integration with monitoring systems.
 - Configurable request timeout.
+- Concurrent website monitoring.
 - Historical uptime tracking.
+- Integration with Amazon CloudWatch.
 
 ## Author
 
