@@ -1,14 +1,24 @@
 from pathlib import Path
+from datetime import datetime, timezone
 import requests
 import time
 import sys
 import json
 import argparse
+import os
 
-# Locate the configuration file
+# Application configuration
 BASE_DIR = Path(__file__).resolve().parent
-SITES_FILE = BASE_DIR / "sites.txt"
 
+TIMEOUT = float(os.getenv("TIMEOUT", "5"))
+
+SITES_FILE = Path(
+    os.getenv("SITES_FILE", str(BASE_DIR / "sites.txt"))
+)
+
+RESULTS_FILE = Path(
+    os.getenv("RESULTS_FILE", str(BASE_DIR / "results/history.json"))
+)
 
 def load_sites():
     with open(SITES_FILE, "r", encoding="utf-8") as file:
@@ -16,12 +26,50 @@ def load_sites():
 
     return sites
 
+def load_history():
+    RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    if not RESULTS_FILE.exists():
+        return []
+
+    try:
+        with open(RESULTS_FILE, "r", encoding="utf-8") as file:
+            history = json.load(file)
+
+        if not isinstance(history, list):
+            raise ValueError("History file must contain a JSON list.")
+
+        return history
+
+    except (json.JSONDecodeError, ValueError):
+        print(
+            "Warning: History file is invalid. Starting a new history.",
+            file=sys.stderr
+        )
+
+        return []
+
+
+def save_history(results):
+    history = load_history()
+
+    run_record = {
+        "run_at": datetime.now(timezone.utc).isoformat(),
+        "results": results
+    }
+
+    history.append(run_record)
+
+    RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(RESULTS_FILE, "w", encoding="utf-8") as file:
+        json.dump(history, file, indent=4)
 
 def check_site(url):
     start_time = time.perf_counter()
 
     try:
-        response = requests.get(url, timeout=5)
+        response = requests.get(url, timeout=TIMEOUT)
         elapsed_time = (time.perf_counter() - start_time) * 1000
 
         status_code = response.status_code
@@ -85,6 +133,8 @@ def main():
     for site in sites:
         result = check_site(site)
         results.append(result)
+
+    save_history(results)
 
     if args.json:
         print(json.dumps(results, indent=4))
