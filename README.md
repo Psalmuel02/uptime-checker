@@ -135,8 +135,14 @@ Each request uses a five-second timeout.
 **Note:** The application uses HTTP response status codes to determine availability. It does not perform a comprehensive assessment of the monitored application's internal health.
 
 ## Screenshots
+The screenshot shows the output in table and JSON format, and also the exit code
 
+<<<<<<< HEAD
 Screenshots demonstrating the application's execution and monitoring results are available in the `screenshots/` directory.
+=======
+<img width="1424" height="957" alt="image" src="https://github.com/user-attachments/assets/7289752d-1b9b-4b81-b7ea-52555abea924" />
+<img width="1208" height="926" alt="image" src="https://github.com/user-attachments/assets/83e4bbe3-fe81-4e80-8c75-055df6aa6258" />
+>>>>>>> eb55a883be373ecbd9816e3b364611b756d112c9
 
 ## Exit Codes
 
